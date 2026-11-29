@@ -45,7 +45,7 @@ def convert(s):
     named groups.
     """
     parts = outer_split(s, sep="[]")
-    parts[1::2] = ["(%s)?" % p for p in map(convert, parts[1::2])]
+    parts[1::2] = [f"({p})?" for p in map(convert, parts[1::2])]
     parts[::2] = map(convert_single, parts[::2])
     return "".join(parts)
 
@@ -65,7 +65,7 @@ def replace(val):
     if val.startswith("{") and val.endswith("}"):
         group_name, pattern_name = parse(val[1:-1])
         pattern = patterns.get(pattern_name, pattern_name)
-        return "(?P<%s>%s)" % (group_name, pattern)
+        return f"(?P<{group_name}>{pattern})"
     return val
 
 

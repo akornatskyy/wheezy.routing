@@ -13,14 +13,14 @@ def url(pattern, handler, kwargs=None, name=None):
     return pattern, handler, kwargs, name
 
 
-class PathRouter(object):
+class PathRouter:
     """"""
 
     __slots__ = (
+        "inner_path_map",
         "mapping",
         "match_map",
         "path_map",
-        "inner_path_map",
         "route_builders",
     )
 
@@ -38,20 +38,23 @@ class PathRouter(object):
         """Adds a pattern to route table"""
         name = name or route_name(handler)
         if name in self.path_map:  # pragma: nocover
-            warn("PathRouter: overriding route: %s." % name)
+            warn(f"PathRouter: overriding route: {name}.", stacklevel=2)
         # build finishing route
         route = build_route(pattern, True, kwargs, name, self.route_builders)
         self.path_map[name] = route.path
         if route.exact_matches:
             for pattern, kwargs in route.exact_matches:
                 if pattern in self.match_map:  # pragma: nocover
-                    warn("PathRouter: overriding path: %s." % pattern)
+                    warn(
+                        f"PathRouter: overriding path: {pattern}.",
+                        stacklevel=2,
+                    )
                 self.match_map[pattern] = (handler, kwargs)
             route.exact_matches = None
         else:
             self.mapping.append((route.match, handler))
 
-    def include(self, pattern, included, kwargs=None):
+    def include(self, pattern, included, kwargs=None):  # noqa: C901
         """Includes nested routes below the current."""
         # try build intermediate route
         route = build_route(pattern, False, kwargs, None, self.route_builders)
@@ -64,7 +67,9 @@ class PathRouter(object):
                 for k, v in included.match_map.items():
                     k = p + k
                     if k in self.match_map:  # pragma: nocover
-                        warn("PathRouter: overriding path: %s." % k)
+                        warn(
+                            f"PathRouter: overriding path: {k}.", stacklevel=2
+                        )
                     h, kw = v
                     self.match_map[k] = (h, dict(kwargs, **kw))
             route.exact_matches = None
@@ -76,12 +81,12 @@ class PathRouter(object):
         route_path = route.path
         for name, path in included.path_map.items():
             if name in self.inner_path_map:  # pragma: nocover
-                warn("PathRouter: overriding route: %s." % name)
+                warn(f"PathRouter: overriding route: {name}.", stacklevel=2)
             self.inner_path_map[name] = (route_path, path)
         included.path_map = None
         for name, paths in included.inner_path_map.items():
             if name in self.inner_path_map:  # pragma: nocover
-                warn("PathRouter: overriding route: %s." % name)
+                warn(f"PathRouter: overriding route: {name}.", stacklevel=2)
             self.inner_path_map[name] = tuple([route_path] + list(paths))
         included.inner_path_map = None
         # print('include %s => %s / %s' % (pattern, len(self.match_map),

@@ -1,4 +1,4 @@
-class Route(object):
+class Route:
     """Route abstract contract."""
 
     exact_matches = None

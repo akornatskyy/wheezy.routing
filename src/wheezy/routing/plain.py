@@ -14,10 +14,10 @@ def try_build_plain_route(pattern, finishing=True, kwargs=None, name=None):
     return None
 
 
-class PlainRoute(object):
+class PlainRoute:
     """Route based on string equalty operation."""
 
-    __slots__ = ("pattern", "kwargs", "matched", "match", "exact_matches")
+    __slots__ = ("exact_matches", "kwargs", "match", "matched", "pattern")
 
     def __init__(self, pattern, finishing, kwargs=None, name=None):
         """Initializes the route by given ``pattern``. If

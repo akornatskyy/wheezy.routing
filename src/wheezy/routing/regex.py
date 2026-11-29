@@ -1,5 +1,3 @@
-# flake8: noqa: W605
-
 import re
 
 from wheezy.routing.utils import outer_split
@@ -14,16 +12,16 @@ def try_build_regex_route(pattern, finishing=True, kwargs=None, name=None):
     return RegexRoute(pattern, finishing, kwargs, name)
 
 
-class RegexRoute(object):
+class RegexRoute:
     """Route based on regular expression matching."""
 
     __slots__ = (
-        "match",
-        "path",
-        "path_value",
-        "name",
-        "path_format",
         "kwargs",
+        "match",
+        "name",
+        "path",
+        "path_format",
+        "path_value",
         "regex",
     )
 
@@ -128,7 +126,7 @@ def parse_pattern(pattern):
     if len(parts) % 2 == 1 and not parts[-1]:
         parts = parts[:-1]
     names = [RE_SPLIT.split(p)[1] for p in parts[1::2]]
-    parts[1::2] = ["%%(%s)s" % p for p in names]
+    parts[1::2] = [f"%({p})s" for p in names]
     return "".join(parts), names
 
 
@@ -160,5 +158,5 @@ def strip_optional(pattern):
             parts[i] = part[1:]
             parts[i - 1] = strip_optional(parts[i - 1])
         else:
-            parts[i - 1] = "(%s)" % parts[i - 1]
+            parts[i - 1] = f"({parts[i - 1]})"
     return "".join(parts)

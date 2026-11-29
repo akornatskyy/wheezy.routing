@@ -1,16 +1,8 @@
-import sys
-
 from wheezy.routing import PathRouter
 
-if sys.version_info[0] >= 3:
 
-    def ntob(n, encoding):
-        return n.encode(encoding)
-
-else:
-
-    def ntob(n, encoding):
-        return n
+def ntob(n, encoding):
+    return n.encode(encoding)
 
 
 def hello_world(environ, start_response):

@@ -17,10 +17,10 @@ def try_build_choice_route(pattern, finishing=True, kwargs=None, name=None):
     return None
 
 
-class ChoiceRoute(object):
+class ChoiceRoute:
     """Route based on choice match, e.g. {locale:(en|ru)}."""
 
-    __slots__ = ("kwargs", "name", "exact_matches", "patterns", "path_format")
+    __slots__ = ("exact_matches", "kwargs", "name", "path_format", "patterns")
 
     def __init__(self, pattern, finishing=True, kwargs=None, name=None):
         kwargs = kwargs and kwargs.copy() or {}

@@ -76,6 +76,34 @@ class RouterMatchTestCase(unittest.TestCase):
 
         assert (None, {}) == self.r.match("x")
 
+    def test_handler_with_match_attribute_is_not_a_router(self):
+        class Handler:
+            match = staticmethod(lambda path: ("bad", {}))
+
+        h = Handler()
+        self.r.add_route(".*", h, name="all")
+        assert (h, {"route_name": "all"}) == self.r.match("x")
+
+    def test_nested_include(self):
+        inner = PathRouter()
+        inner.add_routes([("{id}", "h", None, "msg")])
+        mid = PathRouter()
+        mid.include("m/", inner)
+        self.r.include("a/", mid)
+
+        handler, kwargs = self.r.match("a/m/7")
+        assert "h" == handler
+        assert {"id": "7", "route_name": "msg"} == kwargs
+        assert (None, {}) == self.r.match("a/x")
+
+    def test_include_no_inner_match_continues(self):
+        self.r.include("m/", [("{id}", "h", None, "msg")])
+        self.r.add_route("m/.*", "fallback", name="fb")
+        # "m/" prefix matches the include, but inner "{id}" needs a segment
+        # without "/", so it misses and falls through to the fallback.
+        handler, _ = self.r.match("m/a/b")
+        assert "fallback" == handler
+
 
 class RouterPathForTestCase(unittest.TestCase):
     def setUp(self):

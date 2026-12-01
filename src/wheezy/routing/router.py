@@ -52,7 +52,7 @@ class PathRouter:
                 self.match_map[pattern] = (handler, kwargs)
             route.exact_matches = None
         else:
-            self.mapping.append((route.match, handler))
+            self.mapping.append((route.match, handler, None))
 
     def include(self, pattern, included, kwargs=None):  # noqa: C901
         """Includes nested routes below the current."""
@@ -75,9 +75,9 @@ class PathRouter:
             route.exact_matches = None
             included.match_map = {}
             if included.mapping:
-                self.mapping.append((route.match, included))
+                self.mapping.append((route.match, included, included.match))
         else:
-            self.mapping.append((route.match, included))
+            self.mapping.append((route.match, included, included.match))
         route_path = route.path
         for name, path in included.path_map.items():
             if name in self.inner_path_map:  # pragma: nocover
@@ -118,14 +118,12 @@ class PathRouter:
         """
         if path in self.match_map:
             return self.match_map[path]
-        for match, handler in self.mapping:
+        for match, handler, inner_match in self.mapping:
             matched, kwargs = match(path)
             if matched >= 0:
-                # TODO: isinstance(handler, PathRouter)
-                match = getattr(handler, "match", None)
-                if not match:
+                if inner_match is None:
                     return handler, kwargs
-                handler, kwargs_inner = match(path[matched:])
+                handler, kwargs_inner = inner_match(path[matched:])
                 if handler:
                     if not kwargs:
                         return handler, kwargs_inner
